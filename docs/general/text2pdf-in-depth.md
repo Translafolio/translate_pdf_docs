@@ -1,0 +1,55 @@
+---
+title: Text2Pdf in depth
+---
+
+# Text2Pdf in depth
+
+Text2Pdf edits the source PDF page by page using the OCR spans and their
+translations. It validates that the source text in each translation still
+matches the OCR output before rendering, which keeps span IDs and geometry
+aligned across the pipeline.
+
+## Layout planning
+
+The current `DocumentType` is `MANGA`, so the normal path uses visual layout.
+For each changed page, the layout model receives a 150-DPI page image, OCR
+source spans, translated text, page dimensions, padding, and available fonts.
+Its structured response groups spans into placements and supplies text bounds,
+source erasure regions, font choice and size, color, alignment, emphasis, and
+rotation.
+
+The renderer first tries native PDF geometry for plain text pages when extracted
+lines match the OCR spans and have a uniform style. Otherwise it asks the
+layout model. A layout response validation or output-limit failure falls back
+to OCR span boxes. Scanned-row measurement, native vertical-column detection,
+and enclosure detection can refine the planned placements.
+
+Layout responses are cached in PostgreSQL by the page image, request payload,
+response schema, model settings, and font assets. The configured layout model
+selection order is `Text2PdfConfig.layout`, `Text2PdfConfig.llm`, the supplied
+`layout_config`, then the translation model configuration.
+
+## Erasure, fitting, and rendering
+
+The renderer loads fonts from `Text2PdfConfig.fonts_directory` and checks glyph
+coverage. It fits each translated placement to its box, reducing size and
+padding where allowed. With `preserve_style=True`, it samples the page around
+the original text to choose a fill color; otherwise it uses the configured
+background color and opacity. Redactions erase the source lettering before the
+new text is inserted.
+
+If a translation cannot fit or its placement overlaps text that must remain,
+the renderer keeps the affected source lettering and records a fallback in the
+page plan. Other fallbacks can use compact sizing or enclosure placement. The
+output retains the source page artwork and geometry while replacing only the
+lettering regions selected by the layout plan.
+
+## Output and caching
+
+The step writes a rendered PDF and `artifacts/text2pdf/text2pdf.json` when
+artifact writing is enabled. Page plans, including placement sources and
+fallbacks, are stored in PostgreSQL. The final PDF bytes and their settings are
+also cached in PostgreSQL; identical inputs and settings can reuse a cached
+final PDF without rerunning OCR, translation, or rendering. See
+[Artifacts](pathname:///general/artifacts) for the standalone output paths and
+SDK artifact controls.

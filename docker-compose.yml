@@ -1,0 +1,5 @@
+services:
+  translate_pdf_docs:
+    image: translate_pdf_docs:latest
+    ports:
+      - "3000:80"
