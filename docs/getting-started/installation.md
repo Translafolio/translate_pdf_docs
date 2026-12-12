@@ -19,7 +19,10 @@ import TabItem from '@theme/TabItem';
   into the PDF.
 * **PDF input/output:** provide a source PDF. Scanned pages are sent as images
   to vision-enabled OCR/layout models; the output is a translated PDF that
-  retains the original page artwork.
+  retains the original page artwork. Input is limited to 200 MiB and 1,500
+  pages; password-protected or damaged files are rejected.
+* **Tesseract language data:** needed only by the `pymupdf`, `pymupdf4llm` and
+  `rapidtess` extraction providers.
 
 Docker Compose is the easiest way to start PostgreSQL for local use or else you will need to setup the database manually with the SDK [schemas](https://github.com/Translafolio/translate_pdf/tree/main/database).
 
@@ -27,10 +30,10 @@ Docker Compose is the easiest way to start PostgreSQL for local use or else you 
 
 ## 1. Clone the repository
 
-Clone the [Translate PDF repository](https://github.com/jnunez2301/translate_pdf) and enter the checkout directory:
+Clone the [Translate PDF repository](https://github.com/Translafolio/translate_pdf) and enter the checkout directory:
 
 ```bash
-git clone https://github.com/jnunez2301/translate_pdf.git
+git clone https://github.com/Translafolio/translate_pdf.git
 Set-Location translate_pdf
 ```
 
@@ -69,8 +72,9 @@ The database settings are:
 | `APP_USER`, `APP_PASSWORD` | Database credentials used by `main.py`. Local Compose also uses these to create its application role. |
 | `DB_HOST`, `DB_PORT` | Hostname and port used by `main.py`; set `DB_HOST` to the external server hostname when applicable. |
 | `DB_SSLMODE`, `DB_SSLROOTCERT`, `DB_SSLCERT`, `DB_SSLKEY` | Optional TLS settings for external PostgreSQL providers. |
+| `DB_CONNECT_TIMEOUT` | Optional connection timeout in seconds; defaults to `10`. |
+| `DB_APPLICATION_NAME` | Optional name reported to PostgreSQL. |
 | `POSTGRES_DATA_DIR` | Host folder for database files; defaults to `./data/db-data`. |
-| `DEV_MODE` | Defaults to `False` in Compose. Set to `True` in `.env` to enable [end-to-end benchmarks](pathname:///general/end-to-end) and create their tables during database initialization. |
 | `API_KEY_LLM` | Optional model-provider key read by the standalone `translate-pdf` command. SDK consumers pass model keys directly to config objects. |
 
 
@@ -109,12 +113,21 @@ This creates the project environment and installs the application and its locked
 
 ## 5. Run the app
 
-The standalone command settings in `src/translate_pdf/main.py` 
-* Input:  `data/assets/input/SAMPLE_FILE.pdf` 
-* Output `data/assets/output/`
+The standalone command is configured by the values at the top of
+`src/translate_pdf/main.py`. Set at least these:
 
-You can change the input file name, input and output inside `main.py` at the top level of the script
+* `DOCUMENT_NAME`: the input filename without `.pdf`.
+* `SOURCE_LANGUAGE` and `TARGET_LANGUAGE`: `Language` members.
+* `OCR_MODEL`, `TRANSLATION_MODEL` and `LETTERING_MODEL`: the models to use.
+* `RUN_END2END`: keep `False` to translate your document; `True` runs the
+  [benchmark](pathname:///end-to-end).
+
+Put the input at `data/assets/input/<DOCUMENT_NAME>.pdf`. Results are written
+under `data/assets/output/`.
 
 ```bash
 uv run translate-pdf
 ```
+
+See [Configuration](pathname:///sdk/configuration#standalone-command-settings)
+for every value.

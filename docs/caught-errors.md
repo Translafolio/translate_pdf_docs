@@ -17,12 +17,12 @@ with a stable type or structured fields:
 
 | Exception | When it is raised |
 | --- | --- |
-| `PdfValidationError` | The input is empty, malformed, password-protected, damaged, or not a supported PDF. Some low-level parser errors during initial validation are normalized to this type. |
+| `PdfValidationError` | The input is empty, malformed, password-protected, damaged, over 200 MiB or 1,500 pages, or not a supported PDF. Some low-level parser errors during initial validation are normalized to this type. |
 | `LlmOcrResponseError` | The OCR model response cannot be used and its RapidOCR fallback is unavailable, fails, or returns no text. Eligible response-validation failures are retried and then fall back before the error reaches the caller. |
 | `TranslationRequestError` | A translation request remains unusable after retrying, splitting token-heavy batches, or recovering missing span IDs. It includes page, batch, model, provider, and request diagnostics. |
 | `Text2PdfError` | Layout, rendering, report writing, or final-PDF cache publication fails. Inspect `phase`, `page`, `model`, `error_type`, `reason`, and `stack` (or the `details` property). |
-| `End2EndSetupError` | The benchmark suite is disabled because `DEV_MODE` is not `True`, or its database schema is missing/incomplete. The benchmark CLI exits with status 2. |
-| `TypeError`, `ValueError`, `RuntimeError` | Invalid settings or method arguments, missing registered languages, incompatible connection state, or an incomplete processing result. The precise type and message depend on the failing operation. |
+| `End2EndSetupError` | The benchmark database schema is missing or incomplete. `python -m translate_pdf.end2end` exits with status 2. |
+| `TypeError`, `ValueError`, `RuntimeError` | Invalid settings or method arguments, language strings in place of `Language` members, missing registered languages, incompatible connection state, or an incomplete processing result. The precise type and message depend on the failing operation. |
 
 Some structured-response and layout errors are handled inside their pipeline
 step rather than exposed directly:
@@ -86,5 +86,6 @@ except Exception:
 ```
 
 The standalone command catches top-level exceptions, logs a safe error type,
-and returns exit status 1. The end-to-end CLI returns 2 for setup or unexpected
-runtime failures; a completed suite that fails its quality gates returns 1.
+and returns exit status 1, including when it runs the benchmark.
+`python -m translate_pdf.end2end` returns 2 for setup or unexpected runtime
+failures and 1 for a completed suite that fails its quality gates.

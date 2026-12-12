@@ -24,11 +24,18 @@ Requirements:
   models; the result is a translated PDF that retains the original page artwork.
 
 From the host application's project directory, add the SDK at the
-[v0.2.3 release](https://github.com/Translafolio/translate_pdf/releases/tag/v0.2.3):
+[v0.3.1 release](https://github.com/Translafolio/translate_pdf/releases/tag/v0.3.1):
 
 ```bash
-uv add git+https://github.com/Translafolio/translate_pdf --tag v0.2.3
+uv add git+https://github.com/Translafolio/translate_pdf --tag v0.3.1
 ```
+
+:::note
+
+These pages describe version 0.3.2, which is not released yet. The latest tag,
+v0.3.1, takes language strings such as `"eng"` instead of `Language` members.
+
+:::
 
 uv records the dependency and Git tag in `pyproject.toml` and the resolved
 revision in `uv.lock`. See uv's [Git dependency documentation](https://docs.astral.sh/uv/concepts/projects/dependencies/#git).
@@ -40,6 +47,7 @@ from pathlib import Path
 
 from translate_pdf.sdk.v1 import (
     DatabaseConfig,
+    Language,
     LlmModel,
     OCRConfig,
     OcrProviderType,
@@ -65,8 +73,8 @@ sdk = TranslationSDK(
             model=LlmModel.OPENAI_GPT_4O_MINI,
             api_key=translation_api_key,
         ),
-        source_language="jpn",
-        target_language="eng",
+        source_language=Language.JAPANESE,
+        target_language=Language.ENGLISH,
     ),
 )
 
@@ -78,6 +86,16 @@ SdkConfig composes OCR, translation, and rendering dataclasses. Database and
 provider credentials are passed explicitly. translate() accepts bytes or
 a pathlib.Path and returns TranslationResult with the PDF bytes, page
 count, database IDs on a cache miss, and a cache_hit flag.
+
+Pass PDF bytes with an optional `file_name`, such as
+`sdk.translate(uploaded_pdf_bytes, file_name="document.pdf")`. Byte input is
+written to a temporary workspace for the duration of the call. Cache hits return
+the PDF bytes stored in PostgreSQL without reading an output artifact.
+
+`source_language` defaults to `ocr.ocr_language`, which defaults to
+`Language.JAPANESE`; `target_language` defaults to `Language.ENGLISH`. The
+default OCR provider is RapidOCR. See
+[supported languages](pathname:///sdk/configuration#languages).
 
 `LlmModel` offers typed model choices with editor autocomplete. Model settings
 also accept arbitrary LiteLLM model ID strings for providers and models that
@@ -92,7 +110,7 @@ use. Create the pool within each worker process; the SDK does not start worker
 processes or background jobs.
 
 Prepare the database through the host deployment process. The SDK does not
-create or migrate schema. Bootstrap SQL is in database/; existing databases
+create or migrate schema. Run the bootstrap SQL in database/ in filename order; existing databases
 must have nullable documents.file_path and processing_runs.run_path columns.
 
 ## Artifacts and retries
