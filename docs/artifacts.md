@@ -12,10 +12,10 @@ directory. A run directory contains its report, optional log, and step artifacts
 
 ```text
 data/assets/output/
-  20261210153045/
+  20261210153045123456/
     run.json
     run.log
-    20261210153045_TEXT2PDF.pdf
+    20261210153045123456_TEXT2PDF.pdf
     artifacts/
       ocr2pdf/
         DOCUMENT_NAME.txt

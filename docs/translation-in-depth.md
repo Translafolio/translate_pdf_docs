@@ -12,7 +12,7 @@ and later PDF placement.
 ## Request shape
 
 The LiteLLM provider sends a page-scoped request containing the source and
-target language tags and a JSON object mapping span IDs to source text. The
+target language tags (the values of the `Language` members, such as `fr-FR`) and a JSON object mapping span IDs to source text. The
 prompt asks the model to preserve meaning, names, numbers, URLs, identifiers,
 symbols, formatting, and tone. A structured response must map every requested
 ID to one translated string; extra, missing, or malformed IDs fail validation.
@@ -46,5 +46,5 @@ page counts, token usage, duration, and status. When enabled,
 `artifacts/translation/translation.json` exports the result and per-span data.
 
 The renderer receives the span translations and original geometry as a
-`TranslatedPageMetadata` value. See [Text2Pdf in depth](pathname:///general/text2pdf-in-depth)
+`TranslatedPageMetadata` value. See [Text2Pdf in depth](pathname:///text2pdf-in-depth)
 for how those values become a translated PDF.

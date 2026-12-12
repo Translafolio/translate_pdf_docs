@@ -32,7 +32,7 @@ the source documents suit its text/layout extraction path.
 from translate_pdf.sdk.v1 import (
     LlmOcrConfig,
     OCRConfig,
-    OCRLanguage,
+    Language,
     OcrProviderType,
     SdkConfig,
 )
@@ -40,7 +40,7 @@ from translate_pdf.sdk.v1 import (
 config = SdkConfig(
     ocr_provider=OcrProviderType.LLM_OCR,
     ocr=OCRConfig(
-        ocr_language=OCRLanguage.JAPANESE,
+        ocr_language=Language.JAPANESE,
         llm_ocr=LlmOcrConfig(
             model="openai/gpt-4o-mini",
             api_key=secret_manager.get("OPENAI_API_KEY"),
@@ -51,7 +51,9 @@ config = SdkConfig(
 
 `LlmOcrConfig` accepts LiteLLM model IDs, `api_key`, `api_base`,
 `context_window_tokens`, and `max_output_tokens`. Use a vision-capable model.
-`OCRConfig.ocr_language` is passed to the OCR request; `ocr_dpi` controls page
+`OCRConfig.ocr_language` is a `Language` member; its `ocr_code` is passed to the
+OCR request. See [supported languages](pathname:///sdk/configuration#languages)
+for which providers read which scripts. `ocr_dpi` controls page
 rasterization. `max_workers` applies to providers that expose parallel page
 workers; `llm_ocr` processes pages serially.
 
@@ -60,6 +62,17 @@ coordinates normalized to 0–1000. The parser validates the spans and maps thei
 coordinates back to PDF page bounds. If a response is incomplete or invalid,
 the provider retries once with a correction; an eligible remaining validation
 failure uses RapidOCR for that page.
+
+## Lines and paragraphs
+
+PDFs often report one printed line as many fragments, for example one per word
+in justified text. The PyMuPDF-based providers join the fragments of a line.
+Fragments separated by a wide gap, such as table cells, stay apart.
+
+`pymupdf4llm`, `rapidtess` and `rapidocr` also join lines into paragraphs, so a
+sentence is translated as a whole. This applies only to born-digital pages: ones
+that needed no OCR and contain no images. Pages with East Asian full-width text
+keep their lines, because they may be set in vertical columns.
 
 ## Native-text detection and caching
 

@@ -14,19 +14,13 @@ const sidebars = {
       label: 'SDK',
       items: ['sdk/sdk', 'sdk/configuration', 'sdk/errors'],
     },
-    {
-      type: 'category',
-      label: 'General',
-      items: [
-        'general/artifacts',
-        'general/caught-errors',
-        'general/end-to-end',
-        'general/configure_llm',
-        'general/ocr-in-depth',
-        'general/translation-in-depth',
-        'general/text2pdf-in-depth',
-      ],
-    },
+    'artifacts',
+    'caught-errors',
+    'end-to-end',
+    'configure_llm',
+    'ocr-in-depth',
+    'translation-in-depth',
+    'text2pdf-in-depth',
   ],
 };
 
