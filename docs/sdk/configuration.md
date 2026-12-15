@@ -49,7 +49,7 @@ sdk = TranslationSDK(
 
 `SdkConfig` fields include `ocr_provider`, `ocr`, `text2pdf`,
 `translation_provider`, `translation`, `source_language`, `target_language`,
-and `no_cache`. The `OCRConfig`, `TranslationProviderConfig`, and
+`no_cache`, `skip_translation`, `series` and `pages`. The `OCRConfig`, `TranslationProviderConfig`, and
 `Text2PdfConfig` dataclasses expose per-step settings, model endpoints, token
 limits, and API keys. `LlmModel` provides editor suggestions for commonly used
 models. The model fields also accept custom LiteLLM model identifiers as
@@ -58,6 +58,44 @@ environment variables and does not load `.env`.
 
 See [Using the SDK](sdk.md) for database pooling, call behavior, and
 PDF outputs.
+
+## Pages, series and test runs
+
+These `SdkConfig` fields narrow a run or help you check it:
+
+| Field | Default | Purpose |
+| --- | --- | --- |
+| `pages` | `None` | 1-based page numbers to translate, such as `(6, 14, 16)`. The result holds only those pages, in page order, and repeated numbers count once. `None` translates every page. |
+| `series` | `None` | Series title, such as `"One Piece"`. It selects the series [glossary](pathname:///glossary), and an unknown title is registered. `None` guesses the series from the PDF. |
+| `skip_translation` | `False` | Puts the OCR text back on the page untranslated, without calling the translation model. Use it to check OCR and text placement. |
+
+An empty `pages` tuple, a page number outside 1–1,500, or a blank `series`, or
+one longer than 255 characters, raises `ValueError`. A page number that the PDF
+does not have raises `PdfValidationError` when the run starts.
+
+The same page selection always produces the same PDF, so a later run with the
+same `pages` reuses the cached OCR, translation and final PDF. `pages` and
+`skip_translation` are added to the final PDF cache key only when they are set,
+so whole-document translations keep their existing cache entries.
+
+Combine `skip_translation` with
+[debug mode](pathname:///text2pdf-in-depth#debug-mode) to check a few pages
+without a translation model:
+
+```python
+from translate_pdf.sdk.v1 import SdkConfig, Text2PdfConfig
+
+config = SdkConfig(
+    pages=(6, 14, 16),
+    skip_translation=True,
+    text2pdf=Text2PdfConfig(debug_mode=True, llm=lettering_llm),
+)
+```
+
+`Text2PdfConfig.debug_mode` adds an outlined "ocr step" and "text step" copy of
+each page; see [Text2Pdf in depth](pathname:///text2pdf-in-depth#debug-mode).
+`Text2PdfConfig.redraw_unchanged` redraws text whose translation equals its
+source instead of keeping the original page; `skip_translation=True` turns it on.
 
 ## Languages
 
@@ -153,11 +191,15 @@ values at the top of `src/translate_pdf/main.py`:
 
 | Name | Purpose |
 | --- | --- |
-| `DOCUMENT_NAME` | Input filename without `.pdf`. |
+| `DOCUMENTS` | Input filenames without `.pdf`, translated one after another. A failed document does not stop the others, and the command exits with `1` if any failed. |
+| `SERIES` | Series title for every document, which selects its [glossary](pathname:///glossary); `None` guesses it per document. Sets `SdkConfig.series`. |
+| `PAGES` | 1-based pages to translate in each document, such as `(6, 14, 16)`; `None` translates every page. Sets `SdkConfig.pages`. |
 | `INPUT_DIRECTORY`, `OUTPUT_DIRECTORY` | Default to `data/assets/input` and `data/assets/output`. |
 | `SOURCE_LANGUAGE`, `TARGET_LANGUAGE` | `Language` members. OCR reads the source language. |
 | `NO_CACHE` | `True` recomputes every step. |
 | `WRITE_ARTIFACTS` | Writes the intermediate step files. |
+| `DEBUG_MODE` | `True` adds an outlined OCR step and text step copy of each page, plus a color legend. Sets `Text2PdfConfig.debug_mode`. |
+| `SKIP_TRANSLATION` | `True` places the OCR text back untranslated, to check placement. Sets `SdkConfig.skip_translation`. |
 | `OCR_PROVIDER`, `OCR_MODEL` | Extraction provider, and the vision model for `llm_ocr`. |
 | `OCR_DPI`, `OCR_MAX_WORKERS` | Page rasterization and parallel workers. |
 | `TRANSLATION_PROVIDER`, `TRANSLATION_MODEL` | Translation backend and model. |

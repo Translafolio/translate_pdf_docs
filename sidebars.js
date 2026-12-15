@@ -18,6 +18,7 @@ const sidebars = {
     'caught-errors',
     'end-to-end',
     'configure_llm',
+    'glossary',
     'ocr-in-depth',
     'translation-in-depth',
     'text2pdf-in-depth',

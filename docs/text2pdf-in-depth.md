@@ -52,6 +52,37 @@ page plan. Other fallbacks can use compact sizing or enclosure placement. The
 output retains the source page artwork and geometry while replacing only the
 lettering regions selected by the layout plan.
 
+Pages whose translation equals the source are normally kept as they are.
+`Text2PdfConfig.redraw_unchanged=True` redraws their text instead;
+`SdkConfig.skip_translation=True` turns it on, so every page shows its placement.
+
+## Debug mode
+
+Set `Text2PdfConfig(debug_mode=True)`, or `DEBUG_MODE = True` in the standalone
+command, to check OCR and text placement. Each translated page is then shown
+twice in the output PDF:
+
+- **ocr step:** the source page with every OCR box outlined.
+- **text step:** the rendered page with every box that received translated text
+  outlined. Preserved pages and regions left untranslated have no outline here.
+
+A closing page holds the color legend. Outlines are colored by the OCR text
+region kind:
+
+| Region kind | Outline |
+| --- | --- |
+| `dialogue` | Blue |
+| `narration` | Green |
+| `sound_effect` | Red |
+| `sign` | Orange |
+| `logo` | Purple |
+| `watermark` | Teal |
+| `other` | Brown |
+| unclassified | Grey, for spans from providers that do not classify regions |
+
+Debug pages are for review, not for sharing: turn the setting off for the final
+translation.
+
 ## Output and caching
 
 The step writes a rendered PDF and `artifacts/text2pdf/text2pdf.json` when

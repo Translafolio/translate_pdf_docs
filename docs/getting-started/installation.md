@@ -116,14 +116,15 @@ This creates the project environment and installs the application and its locked
 The standalone command is configured by the values at the top of
 `src/translate_pdf/main.py`. Set at least these:
 
-* `DOCUMENT_NAME`: the input filename without `.pdf`.
+* `DOCUMENTS`: the input filenames without `.pdf`, translated one after
+  another.
 * `SOURCE_LANGUAGE` and `TARGET_LANGUAGE`: `Language` members.
 * `OCR_MODEL`, `TRANSLATION_MODEL` and `LETTERING_MODEL`: the models to use.
-* `RUN_END2END`: keep `False` to translate your document; `True` runs the
+* `RUN_END2END`: keep `False` to translate your documents; `True` runs the
   [benchmark](pathname:///end-to-end).
 
-Put the input at `data/assets/input/<DOCUMENT_NAME>.pdf`. Results are written
-under `data/assets/output/`.
+Put each input at `data/assets/input/<name>.pdf`, where `<name>` is an entry of
+`DOCUMENTS`. Each document's results are written under `data/assets/output/`.
 
 ```bash
 uv run translate-pdf

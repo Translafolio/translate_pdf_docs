@@ -9,6 +9,7 @@ The standalone command writes each processing run to a timestamped directory
 inside `OUTPUT_DIRECTORY`, set to `data/assets/output` in `src/translate_pdf/main.py`.
 The SDK defaults to `assets/output` in `AppConfig`; callers can choose another
 directory. A run directory contains its report, optional log, and step artifacts.
+The standalone command creates one run directory for each entry of `DOCUMENTS`.
 
 ```text
 data/assets/output/
@@ -18,7 +19,7 @@ data/assets/output/
     20261210153045123456_TEXT2PDF.pdf
     artifacts/
       ocr2pdf/
-        DOCUMENT_NAME.txt
+        <document>.txt
         ocr2pdf.json
       translation/
         translation.json
@@ -33,7 +34,7 @@ Each file in a run directory has a specific role:
 - `run.log` contains the standalone command's logs for that run.
 - `{timestamp}_TEXT2PDF.pdf` is the rendered PDF for a fresh run when artifact
   writing is enabled. A final-PDF cache hit may have no per-run PDF.
-- `artifacts/ocr2pdf/DOCUMENT_NAME.txt` contains extracted source text, with
+- `artifacts/ocr2pdf/<document>.txt` contains extracted source text, with
   form-feed separators between pages.
 - `artifacts/ocr2pdf/ocr2pdf.json` records OCR status, provider, page/span
   metadata, errors, and token usage.
