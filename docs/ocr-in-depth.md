@@ -63,6 +63,36 @@ coordinates back to PDF page bounds. If a response is incomplete or invalid,
 the provider retries once with a correction; an eligible remaining validation
 failure uses RapidOCR for that page.
 
+### Re-reading suspicious regions
+
+After `llm_ocr` reads a page, it checks each region without a dictionary. A
+region is flagged when its reading:
+
+- is empty, or contains characters OCR emits only when it fails;
+- is dialogue or narration and less than half its letters are in the scripts
+  expected for `ocr_language`;
+- is dialogue or narration and fills only a small part of its box;
+- is a sound effect that reads as a series name from the glossary.
+
+Other sound effects, logos and watermarks are not checked, because their
+lettering is often sparse or mixed-script on purpose. Up to eight flagged
+regions per page are read again from a zoomed 600-DPI crop. The new reading is
+kept only when it passes the checks or reads more of a partial region. A sound
+effect is re-read without the glossary name hints.
+
+When a text detector finds lettering next to a model box that the box missed,
+the box is widened to cover it.
+
+### Glossary terms
+
+When the document belongs to a series with a [glossary](pathname:///glossary),
+`llm_ocr` receives up to 60 of the series' source-language terms as spelling
+hints. For every provider, text read by OCR is then checked against those terms:
+a near-miss, such as a look-alike glyph or one wrong character in a term of four
+or more characters, is corrected to the glossary spelling. Sound effects, logos,
+watermarks and a page's own digital text are never corrected. The terms are part
+of the OCR cache key, so a glossary change never reuses pages read without it.
+
 ## Lines and paragraphs
 
 PDFs often report one printed line as many fragments, for example one per word

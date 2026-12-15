@@ -112,6 +112,10 @@ processes or background jobs.
 Prepare the database through the host deployment process. The SDK does not
 create or migrate schema. Run the bootstrap SQL in database/ in filename order; existing databases
 must have nullable documents.file_path and processing_runs.run_path columns.
+The schema includes the `series`, `series_aliases`, `glossary_terms` and
+`glossary_translations` tables used by [series glossaries](pathname:///glossary).
+The bootstrap scripts do not upgrade a database, so add these tables from
+`database/01_schema.sql` to a database created before glossary support.
 
 ## Artifacts and retries
 
@@ -125,5 +129,8 @@ host schedules a retry.
 The standalone command is also an SDK example: translate_pdf.main loads
 .env for its local credentials, constructs SdkConfig, and calls
 TranslationSDK.translate(). External SDK applications do not load .env.
+
+`TranslationSDK.save_series()` and `TranslationSDK.save_glossary_term()`
+manage the terms used for a series; see [Glossary](pathname:///glossary).
 
 See errors and recovery for exceptions that can reach the caller.

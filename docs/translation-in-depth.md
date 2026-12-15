@@ -22,6 +22,18 @@ family, and font size alongside its translation. Text that is empty is not sent
 to the model. If the source and target language tags are equal, the step copies
 the source spans without making a model request.
 
+When the document belongs to a series with a [glossary](pathname:///glossary),
+the request also carries the glossary terms found on that page, up to 40, with
+the translation to use for each one.
+
+## Skip translation
+
+`SdkConfig.skip_translation=True` (`SKIP_TRANSLATION = True` in the standalone
+command) skips the model call and uses each span's source text as its
+translation. Rendering then redraws every page, so you can check OCR and text
+placement without a translation model. The end-to-end benchmark scores
+translations, so it never skips them.
+
 ## Token budgets and recovery
 
 When `context_window_tokens` or `max_output_tokens` is configured, the page's
@@ -40,7 +52,9 @@ review.
 
 Translations are cached per page in PostgreSQL. The cache key includes the
 page, normalized language pair, source-text hash, model/provider settings, and
-prompt version. A completed cache entry avoids a model call; `no_cache=True`
+prompt version. Pages that use glossary terms get a prompt version that covers
+those terms, so editing the glossary retranslates them; pages without terms keep
+their cache entries. A completed cache entry avoids a model call; `no_cache=True`
 forces fresh translations. Each run report records cached and newly translated
 page counts, token usage, duration, and status. When enabled,
 `artifacts/translation/translation.json` exports the result and per-span data.
