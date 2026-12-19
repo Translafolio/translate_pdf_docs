@@ -15,6 +15,9 @@ The application runs three steps:
 2. **Translation** sends extracted text to the configured translation model.
 3. **PDF rendering** places translations on the page and writes the finished PDF to the output directory.
 
+You can run it from the [command line](cli/overview.md) with
+`translate-pdf-cli`, or from Python with the [SDK](sdk/sdk.md).
+
 You set languages with `Language` members; see
 [supported languages](pathname:///sdk/configuration#languages) for the list and
 its limits.
@@ -23,7 +26,8 @@ PostgreSQL stores processing data and **reusable results**. The exported PDF is 
 
 ## Documentation map
 
-- [Install the app and its local database](getting-started/installation.md)
+- [Install the CLI or the SDK, and the local database](getting-started/installation.md)
+- [Translate from the command line](cli/overview.md)
 - [Configure documents, OCR, translation, and rendering](pathname:///sdk/configuration)
 - [Use the processing steps from Python](sdk/sdk.md)
 - [Artifacts and output files](pathname:///artifacts)

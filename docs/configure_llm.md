@@ -16,6 +16,14 @@ their configuration objects.
 | `TRANSLATION_MODEL` | Translating text. | `SdkConfig.translation` |
 | `LETTERING_MODEL` | Planning where translated text goes. Needs vision. | `Text2PdfConfig.llm` |
 
+:::note Using the CLI
+
+`translate-pdf-cli` does not edit `main.py`. It takes `--model` and
+`--vision-model`, or `TRANSLATE_PDF_<ROLE>_<SETTING>` environment variables; see
+[CLI configuration](cli/configuration.md#models).
+
+:::
+
 ## Local model
 
 For Ollama, select local models in `main.py`:
@@ -51,7 +59,10 @@ TranslationProviderConfig(
 
 In an SDK application, set the lettering model with `Text2PdfConfig.llm`.
 Without it (and without `Text2PdfConfig.layout`), lettering uses
-`OCRConfig.llm_ocr`, even when another OCR provider reads the pages.
+`OCRConfig.llm_ocr`, even when another OCR provider reads the pages, so a
+vision-capable model is needed for layout with every OCR provider. The default
+of `OCRConfig.llm_ocr` is the local `ollama_chat/gemma4:12b`. See
+[which model plans the layout](pathname:///sdk/sdk#which-model-plans-the-layout).
 
 For compatible gateways or self-hosted endpoints, set `api_base` on the model
 configuration. It must use HTTPS for public hosts; plain HTTP is accepted only

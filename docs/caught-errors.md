@@ -7,6 +7,7 @@ title: Caught Errors
 Translate PDF has stable exception types for common processing failures, but
 not every dependency failure is converted to one of them. Catch the known
 types first, then handle unexpected exceptions at the application boundary.
+The [CLI](cli/reference.md#exit-codes) maps these failures to exit codes.
 See [SDK errors](pathname:///sdk/errors) for the exceptions raised by
 `TranslationSDK.translate()`.
 

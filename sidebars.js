@@ -11,6 +11,17 @@ const sidebars = {
     },
     {
       type: 'category',
+      label: 'CLI',
+      items: [
+        'cli/overview',
+        'cli/translate',
+        'cli/series-and-glossaries',
+        'cli/configuration',
+        'cli/reference',
+      ],
+    },
+    {
+      type: 'category',
       label: 'SDK',
       items: ['sdk/sdk', 'sdk/configuration', 'sdk/errors'],
     },

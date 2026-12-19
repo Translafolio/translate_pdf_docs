@@ -4,7 +4,7 @@ title: End-to-end translation benchmarks
 
 # End-to-end translation benchmarks
 
-The developer suite runs the application's OCR, translation, and PDF-rendering steps against sample PDFs with known source text and Spanish reference translations. It records fidelity scores, confidence, time, tokens, and a landscape comparison PDF ending with a score summary table.
+The benchmark is a developer tool of the repository. It is not part of the installed package or of the release wheel, so run it from a checkout. The developer suite runs the application's OCR, translation, and PDF-rendering steps against sample PDFs with known source text and Spanish reference translations. It records fidelity scores, confidence, time, tokens, and a landscape comparison PDF ending with a score summary table.
 
 ## Set up the database
 
@@ -33,7 +33,7 @@ The command loads `.env` for the database settings and `API_KEY_LLM`, then calls
 | `OCR_PROVIDER` | `OcrProviderType.LLM_OCR` |
 | `OCR_MODEL` | `openai/gpt-6-luna` |
 | `OCR_DPI` | `OCRDpi.MEDIUM` (300 DPI) |
-| `OCR_MAX_WORKERS` | `2` |
+| `OCR_MAX_WORKERS` | `8` |
 | `TRANSLATION_PROVIDER` | `TranslationProviderType.LITELLM` |
 | `TRANSLATION_MODEL` | `openai/gpt-6-luna` |
 | `LETTERING_MODEL` | `openai/gpt-6-luna` |
@@ -58,7 +58,7 @@ A run with these defaults needs an OpenAI key in `API_KEY_LLM`. The judge is dis
 
 ### Run with library defaults
 
-The module entry point ignores `main.py` settings and runs `AppConfig.defaults()` with the bundled manifest:
+The module entry point ignores `main.py` settings and runs `AppConfig.defaults()` with the bundled manifest. Those defaults use RapidOCR, the local `ollama_chat/translategemma:12b` model for translation and `ollama_chat/gemma4:12b` for lettering, so they need an Ollama server:
 
 ~~~bash
 uv run python -m translate_pdf.end2end
@@ -74,9 +74,9 @@ For a custom suite, construct `AppConfig` and `End2EndConfig` and call `run_suit
 from dataclasses import replace
 from pathlib import Path
 
-from translate_pdf.end2end.model.end2end_config import End2EndConfig
 from translate_pdf.end2end.runner import run_suite
 from translate_pdf.shared.config.model.app_config import AppConfig
+from translate_pdf.shared.config.model.end2end_config import End2EndConfig
 from translate_pdf.shared.language.model.language import Language
 
 config = replace(
@@ -100,21 +100,21 @@ The model and processing settings are configured with `OCRConfig`, `TranslationP
 
 ## Select cases
 
-The default manifest contains eleven samples covering regular and scanned text, horizontal and vertical writing, manga/manhwa, and scientific papers with figures. Each sample specifies its source language and expected translations. The runner uses only the PDF files named by case entries in the manifest; it does not scan `samples/` for files. Other files in that directory, such as artwork assets, are not run as samples. A case's `source_language` in the manifest is a `Language` value, such as `eng` or `jpn`. The final language must match the language used by the reference translations.
+The default manifest contains eleven samples covering regular and scanned text, horizontal and vertical writing, furigana, manga and manhwa pages, Japanese, Korean and Chinese notices, and a scientific paper with figures. Each sample specifies its source language and expected translations. The runner uses only the PDF files named by case entries in the manifest; it does not scan `samples/` for files. Other files in that directory, such as artwork assets, are not run as samples. A case's `source_language` in the manifest is a `Language` value, such as `eng` or `jpn`. The final language must match the language used by the reference translations.
 
 | Case name | PDF filename |
 | --- | --- |
 | `digital-facts` | `digital-facts.pdf` |
 | `scanned-notice` | `scanned-notice.pdf` |
-| `dialogue-synonyms` | `dialogue-synonyms.pdf` |
-| `multipage-report` | `multipage-report.pdf` |
-| `japanese-dialogue` | `japanese-dialogue.pdf` |
-| `scientific-essay` | `scientific-essay.pdf` |
-| `manga-vertical` | `manga-vertical.pdf` |
-| `manhwa-horizontal` | `manhwa-horizontal.pdf` |
-| `vertical-japanese` | `vertical-japanese.pdf` |
-| `scientific-response-study` | `scientific-response-study.pdf` |
 | `scientific-cohort-study` | `scientific-cohort-study.pdf` |
+| `manga-vertical` | `manga-vertical.pdf` |
+| `japanese-mixed-scripts` | `japanese-mixed-scripts.pdf` |
+| `japanese-furigana` | `japanese-furigana.pdf` |
+| `japanese-scanned-vertical` | `japanese-scanned-vertical.pdf` |
+| `manhwa-korean` | `manhwa-korean.pdf` |
+| `korean-formal-notice` | `korean-formal-notice.pdf` |
+| `chinese-simplified-multipage` | `chinese-simplified-multipage.pdf` |
+| `chinese-traditional-vertical` | `chinese-traditional-vertical.pdf` |
 
 Use `End2EndConfig(cases=("digital-facts",))` for one sample, or pass a tuple with multiple case names. Use `End2EndConfig(file="manga-vertical.pdf")` to select one PDF by filename instead. Choose either `file` or `cases`, not both. Leave both as `None` to run every sample in the manifest. `run_suite()` also accepts `case_names` and `sample_filename` keyword arguments that override the configured selection.
 
