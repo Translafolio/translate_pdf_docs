@@ -31,11 +31,15 @@ pages, scanned-row measurement, native vertical-column detection, and enclosure
 detection can refine the planned placements.
 
 Layout responses are cached in PostgreSQL by the page image, request payload,
-response schema, model settings, and font assets. The configured layout model
-selection order is `Text2PdfConfig.layout`, `Text2PdfConfig.llm`, the supplied
-`layout_config`, then the translation model configuration. The SDK and the
-standalone command always pass `OCRConfig.llm_ocr` as `layout_config`, so set
-`Text2PdfConfig.llm` to choose the lettering model.
+response schema, model settings, and font assets. The layout model is the first
+of `Text2PdfConfig.layout`, `Text2PdfConfig.llm`, the `layout_config` the caller
+supplies, then the translation model configuration. `TranslationSDK` always
+supplies `OCRConfig.llm_ocr` as `layout_config`, and that setting always has a
+value, so the translation model is never used for layout. A vision-capable
+model is needed here even when `rapidocr` reads the text: set
+`Text2PdfConfig.llm` to choose the lettering model, or the layout falls to
+`OCRConfig.llm_ocr`, which defaults to a local Ollama model. See
+[which model plans the layout](pathname:///sdk/sdk#which-model-plans-the-layout).
 
 ## Erasure, fitting, and rendering
 

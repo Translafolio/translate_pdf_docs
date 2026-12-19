@@ -26,7 +26,33 @@ import TabItem from '@theme/TabItem';
 
 Docker Compose is the easiest way to start PostgreSQL for local use or else you will need to setup the database manually with the SDK [schemas](https://github.com/Translafolio/translate_pdf/tree/main/database).
 
-**This app has two ways to function as an [SDK](sdk/sdk.md) and script choose the one you prefer and matches your needs**
+**This app can be used as the [command-line tool](../cli/overview.md) (`translate-pdf-cli`), as an [SDK](../sdk/sdk.md), or through the `translate-pdf` example script. Choose the one that matches your needs.**
+
+## Install the command-line tool
+
+`translate-pdf-cli` needs the same database and models as the SDK, but it reads
+its settings from environment variables instead of `.env`. The CLI is not on
+PyPI and its GitHub repository is currently private, so you need access to it.
+Install it with uv:
+
+```bash
+uv tool install --python 3.14 git+https://github.com/Translafolio/translate_pdf_cli@main
+```
+
+On Linux and macOS, install the `libpq` headers first (`libpq-dev` on
+Debian/Ubuntu, `libpq-devel` on Fedora, `brew install libpq` on macOS).
+macOS on Intel is not supported.
+
+Prepare the database with steps 1 to 3 below (or any PostgreSQL with the SDK
+[schemas](https://github.com/Translafolio/translate_pdf/tree/main/database)),
+then set `POSTGRES_DB`, `APP_USER` and `APP_PASSWORD` in your shell and see the
+[CLI quick start](../cli/overview.md#quick-start). Every translation needs a
+text model and a vision model; see [CLI configuration](../cli/configuration.md#models).
+
+To use the SDK from your own application, see
+[Using the SDK](../sdk/sdk.md#installing); it installs from a release and does
+not need the clone below. The steps below set up the SDK repository and its
+example script.
 
 ## 1. Clone the repository
 

@@ -9,6 +9,9 @@ techniques, consistent across chapters. Each term is stored once in the source
 language, with the translation to use in each target language. Glossaries are
 stored in PostgreSQL per series.
 
+From the command line, use `translate-pdf-cli series add` and
+`glossary add`; see [CLI series and glossaries](cli/series-and-glossaries.md).
+
 ## Register a series and its terms
 
 ```python
